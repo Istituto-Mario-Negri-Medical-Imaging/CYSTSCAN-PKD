@@ -2,7 +2,8 @@
 
 The GPU test runs only with an NVIDIA GPU, the [segmentation] extra and two
 environment variables: CYSTSCAN_TEST_SCAN (a scan, *_0000.nii.gz) and
-CYSTSCAN_TEST_REFERENCE (its reference mask, labels 0/1/2). It passes on the
+CYSTSCAN_TEST_REFERENCE (its reference mask, labels 0/1/2); CYSTSCAN_TEST_MODEL
+picks the model (default n20). It passes on the
 cyst Dice; the cyst counts on the predicted and the reference mask are printed
 for the record, not asserted: the published counts come from manually
 corrected masks, and the peak-based count is sensitive to small boundary
@@ -59,11 +60,12 @@ def test_segmentation_gpu(tmp_path):
         pytest.skip("CYSTSCAN_TEST_SCAN and CYSTSCAN_TEST_REFERENCE not set")
     models_dir = Path(os.environ.get("CYSTSCAN_MODELS_DIR", "models"))
     out_dir = Path(os.environ.get("CYSTSCAN_TEST_OUT", tmp_path / "out"))
+    model = os.environ.get("CYSTSCAN_TEST_MODEL", "n20")
 
     from cystscan.counting import PUBLISHED_PARAMS, detect_cyst_peaks
 
     start = time.monotonic()
-    mask_path = run_inference(Path(scan), "n5", out_dir, models_dir)
+    mask_path = run_inference(Path(scan), model, out_dir, models_dir)
     minutes = (time.monotonic() - start) / 60
 
     pred = np.asarray(nib.load(mask_path).dataobj) == CYST_LABEL
@@ -72,7 +74,7 @@ def test_segmentation_gpu(tmp_path):
 
     n_pred = detect_cyst_peaks(str(mask_path), PUBLISHED_PARAMS)
     n_ref = detect_cyst_peaks(str(reference), PUBLISHED_PARAMS)
-    print(f"\nn5: {minutes:.1f} min, Dice(cyst) {dice:.4f}, "
+    print(f"\n{model}: {minutes:.1f} min, Dice(cyst) {dice:.4f}, "
           f"count {n_pred} predicted vs {n_ref} on the reference (not asserted)")
 
     assert dice >= 0.80

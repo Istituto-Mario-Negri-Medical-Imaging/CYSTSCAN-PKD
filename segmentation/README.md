@@ -1,6 +1,7 @@
 # Segmentation module
 
-Kidney and cyst segmentation of rat microCT scans using pre-trained nnUNet v2 models.
+Kidney and cyst segmentation of µCT scans of excised rat kidneys with pre-trained nnU-Net v2 models.
+For a step-by-step guide see [workflows/segment_kidneys.md](../workflows/segment_kidneys.md).
 
 ## Requirements
 
@@ -20,11 +21,11 @@ Five models are available, differing in training set size and input channels:
 
 | Model | Training samples | Input channels | Notes |
 |-------|-----------------|----------------|-------|
-| `n5`    | 5  | microCT + Sobel | — |
-| `n10`   | 10 | microCT + Sobel | — |
-| `n15`   | 15 | microCT + Sobel | — |
-| `n20`   | 20 | microCT + Sobel | Best generalisation |
-| `n5_1C` | 5  | microCT only    | Single-channel baseline |
+| `n5`    | 5  | µCT + Sobel     | — |
+| `n10`   | 10 | µCT + Sobel     | — |
+| `n15`   | 15 | µCT + Sobel     | — |
+| `n20`   | 20 | µCT + Sobel     | Recommended: best cyst segmentation on the external test set (paper, Table 3) |
+| `n5_1C` | 5  | µCT only        | Single-channel baseline (Sobel ablation) |
 
 All models output a 3-class NIfTI mask: `0` = background, `1` = kidney, `2` = cysts.
 
@@ -79,8 +80,8 @@ cystscan count --input-dir $OUT/mask/ --output $OUT/cyst_counts.csv
 
 | Module | Wrapper in this folder | Description |
 |--------|------------------------|-------------|
-| `cystscan.segmentation.preprocessing` | `preprocessing.py` | 2D Sobel edge computation per axial slice + nnUNet input file preparation |
-| `cystscan.segmentation.download` | `download_models.py` | Download weights from Zenodo, check md5; set nnUNet environment variables |
+| `cystscan.segmentation.preprocessing` | `preprocessing.py` | 2D Sobel edge computation per axial slice + nnU-Net input file preparation |
+| `cystscan.segmentation.download` | `download_models.py` | Download weights from Zenodo, check md5; set nnU-Net environment variables |
 | `cystscan.segmentation.inference` | `run_inference.py` | Raw scan → segmentation mask |
 | `cystscan.segmentation.count` | `count_cysts.py` | Segmentation masks → cyst counts |
 

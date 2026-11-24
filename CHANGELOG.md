@@ -34,5 +34,8 @@
 - `cystscan segment` checks the model name and the scan (exists, 3-D) before
   any download, returns the mask path, and finds `nnUNetv2_predict` next to the
   Python interpreter, so a virtual environment works without activation.
-- `test_segmentation_gpu`: optional end-to-end GPU check of `n5` on a scan
-  and reference mask given by `CYSTSCAN_TEST_SCAN` and `CYSTSCAN_TEST_REFERENCE`.
+- `test_segmentation_gpu`: optional end-to-end GPU check on a scan and reference
+  mask given by `CYSTSCAN_TEST_SCAN` and `CYSTSCAN_TEST_REFERENCE`; model `n20`
+  by default, `CYSTSCAN_TEST_MODEL` to change it.
+- README rewritten: scope (excised rat kidneys), highlights from the paper,
+  recommended model; step-by-step guide on the `cystscan` commands.

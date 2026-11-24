@@ -4,6 +4,8 @@
 
 # CYSTSCAN-PKD
 
+**Automatic kidney and cyst segmentation, and cyst counting, on µCT scans of excised kidneys from polycystic kidney disease (PKD) rat models.**
+
 [![CI](https://github.com/Istituto-Mario-Negri-Medical-Imaging/CYSTSCAN-PKD/actions/workflows/ci.yml/badge.svg)](https://github.com/Istituto-Mario-Negri-Medical-Imaging/CYSTSCAN-PKD/actions/workflows/ci.yml)
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![MATLAB](https://img.shields.io/badge/MATLAB-R2020b%2B-e16737?logo=mathworks&logoColor=white)](https://www.mathworks.com/)
@@ -12,9 +14,18 @@
 [![Model Weights](https://img.shields.io/badge/Model%20Weights-Zenodo-024D9C?logo=zenodo&logoColor=white)](https://doi.org/10.5281/zenodo.19097241)
 [![DOI](https://img.shields.io/badge/DOI-10.1038%2Fs41598--026--61818--7-blue)](https://doi.org/10.1038/s41598-026-61818-7)
 
-Automated cyst segmentation and counting in polycystic kidney disease (PKD) microCT scans.
+Preclinical PKD studies measure total kidney volume, total cyst volume and the number of cysts. By hand, segmenting one µCT scan (about 1000 slices) takes an expert several days, and counting its cysts another 1-2 hours. CYSTSCAN-PKD does both in about 30 minutes per kidney:
 
-The segmentation pipeline segments kidney and cysts from microCT scans with the nnU-Net framework. The counting algorithm then detects cysts in the segmentation mask by distance-transform peak detection. A genetic algorithm optimised the algorithm's six parameters against manual counts on an Optimization set; performance was measured on a separate Evaluation set against counts from two independent operators.
+1. **Segmentation.** An ensemble of five 3-D U-Nets (nnU-Net v2) labels kidney and cysts. Its input has two channels: the µCT volume and a Sobel-filtered copy that sharpens cyst walls.
+2. **Counting.** A morphological algorithm finds one peak of the 3-D distance transform per cyst. Its six parameters were tuned with a genetic algorithm against manual counts.
+
+## Highlights
+
+From the paper (*Scientific Reports*, 2026), on scans that the models never saw during training:
+
+- **Segmentation:** Dice above 0.99 for the kidney and above 0.98 for cysts on the internal test set, with comparable accuracy on scans from a second µCT scanner.
+- **Counting:** the algorithm agrees with each of two expert operators more closely than the operators agree with each other. The Bland-Altman limits of agreement are ±10.5% and ±15.8% against the operators, and ±21.2% between them; R² is 0.991 and 0.960, against 0.942 between the operators.
+- **Reproducible:** the Python counting gives the same counts as the MATLAB code that produced the paper. The model weights are on Zenodo and verified by checksum, the dependencies are pinned, and Docker images are provided.
 
 This repository accompanies the paper:
 
@@ -53,8 +64,10 @@ The GPU image is based on `pytorch/pytorch:2.14.1-cuda12.6-cudnn9-runtime` and n
 
 ### Hardware
 
-- **Counting** runs on CPU. It holds several float32 copies of the mask volume in memory: peak memory was about 7 GB for a KRATS mask (about 470 × 510 × 680 voxels) and about 22 GB for an XRATS mask (about 750 × 750 × 1000 voxels), with run times of about 25 s and 90 s per mask on one workstation core.
-- **Segmentation** uses nnU-Net v2 (3d_fullres, 5 folds) and needs an NVIDIA GPU with CUDA for practical run times. Each model's weights take about 1.2 GB on disk.
+Measured on the workstation described in the paper (Intel Xeon, 256 GB RAM, NVIDIA RTX A4500 with 20 GB):
+
+- **Segmentation** needs an NVIDIA GPU with CUDA; the paper reports about 30 minutes per kidney. Each model's weights take about 1.2 GB on disk.
+- **Counting** runs on CPU, in about 25 s for a KRATS mask (about 470 × 510 × 680 voxels) and 90 s for an XRATS mask (about 750 × 750 × 1000 voxels). It holds several float32 copies of the mask in memory: about 7 GB and 22 GB at peak.
 
 ---
 
@@ -73,18 +86,19 @@ cystscan segment --input path/to/scan.nii.gz --model n20 --output masks/ --model
 cystscan count   --input-dir masks/ --output cyst_counts.csv
 ```
 
-`cystscan demo` (segmentation and counting on an open test scan) is not available yet.
+Use `n20`: it gave the best cyst segmentation on the external test set (Table 3 of the paper). A step-by-step guide is in [workflows/segment_kidneys.md](workflows/segment_kidneys.md).
 
 ### Inputs and outputs
 
-- **Scans**: 3-D NIfTI (`.nii` or `.nii.gz`). A scan named `KRATS_024.nii.gz` or `KRATS_024_0000.nii.gz` (nnU-Net channel suffix) gives the case id `KRATS_024` and the mask `KRATS_024.nii.gz`.
+- **Scans**: 3-D NIfTI (`.nii` or `.nii.gz`) of one excised kidney. A scan named `KRATS_024.nii.gz` or `KRATS_024_0000.nii.gz` (nnU-Net channel suffix) gives the case id `KRATS_024` and the mask `KRATS_024.nii.gz`.
 - **Masks**: 3-D NIfTI with labels `0` background, `1` kidney, `2` cyst. The counting reads label 2 only; a trailing singleton fourth dimension is ignored.
 - **Counts**: printed per case; `--output` also writes a CSV with columns `case_id, cyst_count`.
 
-### Known limits
+### Scope and known limits
 
-- The counting works in voxel units and ignores the voxel spacing in the NIfTI header. The published parameters were optimised on the paper's scans; masks at a different resolution need resampling or new parameters.
-- The morphological counting degrades above about 350 cysts per kidney.
+- The models were trained on µCT scans of excised PCK and Sprague-Dawley rat kidneys and tested on a second scanner. Other species, in vivo scans or very different resolutions are outside what they were validated on.
+- The counting works in voxel units and ignores the voxel spacing in the NIfTI header. The published parameters were optimised on the paper's scans (about 27 µm isotropic); masks at a different resolution need resampling or new parameters.
+- The counting was evaluated on Dataset 1 masks only, and it degrades above about 350 cysts per kidney.
 
 ---
 
@@ -180,7 +194,7 @@ An equivalent Python script is available at `python/bland_altman_plots.py`.
 
 ## Segmentation
 
-The segmentation step (kidney + cyst masks from raw microCT scans) uses pre-trained nnU-Net v2 models.
+The segmentation step (kidney + cyst masks from raw µCT scans) uses pre-trained nnU-Net v2 models.
 
 **Model weights** (~1.2 GB per model) are downloaded automatically from Zenodo
 (<https://doi.org/10.5281/zenodo.19097241>) on first use and checked against the md5 checksums listed in the record.
@@ -202,7 +216,7 @@ cystscan count --input-dir path/to/output/ --output cyst_counts.csv
 
 The older module commands (`python -m segmentation.run_inference`, `python -m segmentation.count_cysts`) still work.
 
-Available models: `n5`, `n10`, `n15`, `n20` (2-channel: microCT + Sobel edges), `n5_1C` (1-channel baseline).
+Available models: `n5`, `n10`, `n15`, `n20` (2-channel: µCT + Sobel edges; the number is the training-set size) and `n5_1C` (1-channel baseline). `n20` is the recommended model.
 See [segmentation/README.md](segmentation/README.md) for module details, or [workflows/segment_kidneys.md](workflows/segment_kidneys.md) for a step-by-step guide.
 
 ---
@@ -220,7 +234,7 @@ These are the tests CI runs. `tests/test_matlab_parity.py` compares the Python c
 
 ### GPU check before a release
 
-Run this before a release and after any update of nnU-Net, PyTorch, CUDA or the GPU image. It segments one scan with the `n5` model end to end and checks the cyst Dice against a manually corrected mask of the same scan (at least 0.80). It needs an NVIDIA GPU, the `[segmentation]` extra and a scan with its reference mask; CI skips it.
+Run this before a release and after any update of nnU-Net, PyTorch, CUDA or the GPU image. It segments one scan end to end (model `n20`, or `CYSTSCAN_TEST_MODEL`) and checks the cyst Dice against a manually corrected mask of the same scan (at least 0.80). It needs an NVIDIA GPU, the `[segmentation]` extra and a scan with its reference mask; CI skips it.
 
 ```bash
 CYSTSCAN_TEST_SCAN=scans/case_0000.nii.gz CYSTSCAN_TEST_REFERENCE=scans/case_mask.nii.gz pytest -m gpu -s
