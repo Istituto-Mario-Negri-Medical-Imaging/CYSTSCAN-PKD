@@ -48,16 +48,24 @@ def detect_cyst_peaks(mask_path: str, params: list | np.ndarray) -> int:
     int
         Number of cysts detected.
     """
-    (min_sep_small, min_sep_large, vol_thresh,
-     max_dist_merge, thresh_frac, gauss_sigma) = params
-
     # Load mask (a trailing singleton dimension is dropped, as in MATLAB)
     img = nib.load(mask_path)
     raw = np.squeeze(np.asarray(img.dataobj))
-    cyst_mask = (raw == 2)
+    return len(find_cyst_peaks(raw == 2, params))
+
+
+def find_cyst_peaks(cyst_mask: np.ndarray, params: list | np.ndarray) -> np.ndarray:
+    """Voxel coordinates of the cyst peaks, one row per counted cyst.
+
+    ``cyst_mask`` is a boolean 3-D array (True = cyst). Returns an integer
+    array of shape (n_cysts, 3), in the order the peaks are found; its length
+    is the count that ``detect_cyst_peaks`` returns.
+    """
+    (min_sep_small, min_sep_large, vol_thresh,
+     max_dist_merge, thresh_frac, gauss_sigma) = params
 
     if not cyst_mask.any():
-        return 0
+        return np.empty((0, 3), dtype=np.int64)
 
     # Distance transform (single precision, as bwdist), normalised to [0, 1]
     dt = _distance_transform(cyst_mask)
@@ -83,7 +91,7 @@ def detect_cyst_peaks(mask_path: str, params: list | np.ndarray) -> int:
     boundaries    = np.searchsorted(flat_labels[sort_order],
                                     np.arange(1, num_components + 2))
 
-    num_cysts = 0
+    kept = []
 
     for comp_id in range(num_components):
         flat_idx    = sort_order[boundaries[comp_id]:boundaries[comp_id + 1]]
@@ -126,6 +134,8 @@ def detect_cyst_peaks(mask_path: str, params: list | np.ndarray) -> int:
             close_to_earlier = np.triu(D < max_dist_merge, k=1).any(axis=0)
             keep &= ~close_to_earlier
 
-        num_cysts += int(keep.sum())
+        kept.append(peak_coords[keep])
 
-    return num_cysts
+    if not kept:
+        return np.empty((0, 3), dtype=np.int64)
+    return np.vstack(kept).astype(np.int64)

@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="CYSTSCAN-PKD-logo.png" alt="CYSTSCAN-PKD Logo" width="600">
+  <img src="docs/cover.png" alt="CYSTSCAN-PKD: raw micro-CT, nnU-Net segmentation of kidney and cysts, cyst counting with one peak per cyst" width="100%">
 </p>
 
 # CYSTSCAN-PKD
@@ -97,7 +97,7 @@ Use `n20`: it gave the best cyst segmentation on the external test set (Table 3 
 ### Scope and known limits
 
 - The models were trained on µCT scans of excised PCK and Sprague-Dawley rat kidneys and tested on a second scanner. Other species, in vivo scans or very different resolutions are outside what they were validated on.
-- The counting works in voxel units and ignores the voxel spacing in the NIfTI header. The published parameters were optimised on the paper's scans (about 27 µm isotropic); masks at a different resolution need resampling or new parameters.
+- The counting works in voxel units and ignores the voxel spacing in the NIfTI header. The published parameters were optimised on the paper's scans (about 27-30 µm isotropic); masks at a different resolution need resampling or new parameters.
 - The counting was evaluated on Dataset 1 masks only, and it degrades above about 350 cysts per kidney.
 
 ---

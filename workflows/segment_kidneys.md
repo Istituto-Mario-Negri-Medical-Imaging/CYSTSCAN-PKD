@@ -99,4 +99,4 @@ The older module commands (`python -m segmentation.run_inference`,
 | `Unknown model` | Use one of `n5`, `n10`, `n15`, `n20`, `n5_1C`. |
 | `nnUNetv2_predict` not found | nnU-Net is not installed in the Python environment that runs `cystscan`: run `pip install -e ".[segmentation]"` in that environment. |
 | Out of GPU memory | nnU-Net falls back to CPU arrays and finishes, more slowly. Free the GPU, or use a GPU with more memory. |
-| Counts far from what you expect | Check that cysts carry label `2` and that the scan resolution is close to the paper's (about 27 µm isotropic): the counting works in voxels and ignores the spacing in the header. Counts on automatic masks can also differ from counts on manually corrected masks, because the peak-based count reacts to small boundary differences. |
+| Counts far from what you expect | Check that cysts carry label `2` and that the scan resolution is close to the paper's (about 27-30 µm isotropic): the counting works in voxels and ignores the spacing in the header. Counts on automatic masks can also differ from counts on manually corrected masks, because the peak-based count reacts to small boundary differences. |

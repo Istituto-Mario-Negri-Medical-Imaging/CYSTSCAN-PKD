@@ -37,5 +37,7 @@
 - `test_segmentation_gpu`: optional end-to-end GPU check on a scan and reference
   mask given by `CYSTSCAN_TEST_SCAN` and `CYSTSCAN_TEST_REFERENCE`; model `n20`
   by default, `CYSTSCAN_TEST_MODEL` to change it.
+- `cystscan.counting.find_cyst_peaks`: the voxel coordinates of the counted
+  peaks, one row per cyst; `detect_cyst_peaks` returns their number.
 - README rewritten: scope (excised rat kidneys), highlights from the paper,
   recommended model; step-by-step guide on the `cystscan` commands.
