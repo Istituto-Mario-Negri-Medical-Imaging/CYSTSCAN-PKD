@@ -79,6 +79,14 @@ Count the cysts in the synthetic test mask shipped with the repository (12 spher
 cystscan count --input-dir tests/data
 ```
 
+Run the demo: it downloads two example scans and their reference masks from an open Zenodo record ([10.5281/zenodo.25321173](https://doi.org/10.5281/zenodo.25321173), about 530 MB, checked against the record's md5 checksums), segments each scan with `n20`, counts the cysts and compares the result with the reference mask (cyst Dice and cyst count). Segmentation needs the `[segmentation]` extra and an NVIDIA GPU; `--count-only` counts the reference masks alone, on a CPU (164 and 138 cysts).
+
+```bash
+cystscan demo                      # results in cystscan-demo/demo_results.csv
+cystscan demo --count-only         # no GPU, no model weights
+cystscan demo --dry-run            # show what would be downloaded and written
+```
+
 Segment a scan and count its cysts:
 
 ```bash
