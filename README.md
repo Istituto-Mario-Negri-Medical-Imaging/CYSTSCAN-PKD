@@ -12,6 +12,7 @@
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue)](LICENSE)
 [![Dataset](https://img.shields.io/badge/Dataset-Zenodo-024D9C?logo=zenodo&logoColor=white)](https://doi.org/10.5281/zenodo.19049543)
 [![Model Weights](https://img.shields.io/badge/Model%20Weights-Zenodo-024D9C?logo=zenodo&logoColor=white)](https://doi.org/10.5281/zenodo.19097241)
+[![Software DOI](https://img.shields.io/badge/Software-10.5281%2Fzenodo.25331061-024D9C?logo=zenodo&logoColor=white)](https://doi.org/10.5281/zenodo.25331061)
 [![DOI](https://img.shields.io/badge/DOI-10.1038%2Fs41598--026--61818--7-blue)](https://doi.org/10.1038/s41598-026-61818-7)
 
 Preclinical PKD studies measure total kidney volume, total cyst volume and the number of cysts. By hand, segmenting one µCT scan (about 1000 slices) takes an expert several days, and counting its cysts another 1-2 hours. CYSTSCAN-PKD does both in about 30 minutes per kidney:
@@ -285,6 +286,10 @@ If you use this software, please cite the paper:
   doi     = {10.1038/s41598-026-61818-7}
 }
 ```
+
+Each release of the software is archived on Zenodo. To refer to the software itself, use
+[10.5281/zenodo.25331061](https://doi.org/10.5281/zenodo.25331061), which always resolves to the latest version;
+the DOI of each version is on that record (v1.0.0: [10.5281/zenodo.25331062](https://doi.org/10.5281/zenodo.25331062)).
 
 `CITATION.cff` holds the same information for GitHub's "Cite this repository".
 
