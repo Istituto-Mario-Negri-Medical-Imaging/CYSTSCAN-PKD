@@ -10,6 +10,14 @@ abstract: >
 authors:
   - family-names: Mangili
     given-names: "Andrea"
+doi: "10.5281/zenodo.25331061"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25331061"
+    description: "Software, all versions (resolves to the latest release)"
+  - type: doi
+    value: "10.5281/zenodo.25331062"
+    description: "Software, version 1.0.0"
 repository-code: "https://github.com/Istituto-Mario-Negri-Medical-Imaging/CYSTSCAN-PKD"
 license: Apache-2.0
 version: 1.0.0

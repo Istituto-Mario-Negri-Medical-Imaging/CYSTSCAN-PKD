@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- Software DOI on Zenodo (10.5281/zenodo.25331061, all versions; v1.0.0:
+  10.5281/zenodo.25331062) in the README and `CITATION.cff`.
+
 ## 1.0.0 (2026-12-17)
 
 ### Changed
