@@ -26,7 +26,17 @@ def _build_parser() -> argparse.ArgumentParser:
     seg.add_argument("--models-dir", type=Path, default=Path("models"),
                      help="folder for model weights (default: ./models)")
 
-    sub.add_parser("demo", help="run the end-to-end demo (not available yet)")
+    demo = sub.add_parser(
+        "demo", help="download two open demo scans, segment and count them")
+    demo.add_argument("--workdir", type=Path, default=Path("cystscan-demo"),
+                      help="folder for demo data, masks and results (default: ./cystscan-demo)")
+    demo.add_argument("--model", default="n20", help="n5, n10, n15, n20 or n5_1C (default: n20)")
+    demo.add_argument("--models-dir", type=Path, default=Path("models"),
+                      help="folder for model weights (default: ./models)")
+    demo.add_argument("--dry-run", action="store_true",
+                      help="print what would be downloaded and written, then stop")
+    demo.add_argument("--count-only", action="store_true",
+                      help="count the reference masks only: no GPU, no model weights")
     return parser
 
 
@@ -40,8 +50,9 @@ def main(argv: list[str] | None = None) -> int:
         run_inference(input_scan=args.input, model_name=args.model,
                       output_dir=args.output, models_dir=args.models_dir)
     elif args.command == "demo":
-        print("The demo is not available yet.", file=sys.stderr)
-        return 2
+        from cystscan.demo import run_demo
+        run_demo(workdir=args.workdir, model=args.model, models_dir=args.models_dir,
+                 dry_run=args.dry_run, count_only=args.count_only)
     return 0
 
 

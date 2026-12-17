@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.0.0 (unreleased)
+## 1.0.0 (2026-12-17)
 
 ### Changed
 
@@ -39,5 +39,10 @@
   by default, `CYSTSCAN_TEST_MODEL` to change it.
 - `cystscan.counting.find_cyst_peaks`: the voxel coordinates of the counted
   peaks, one row per cyst; `detect_cyst_peaks` returns their number.
+- `cystscan demo`: downloads two example scans and their reference masks from
+  an open Zenodo record (10.5281/zenodo.25321173, md5-checked, retried on
+  transient server errors), segments them, counts the cysts and writes cyst
+  Dice and counts to `demo_results.csv`; `--count-only` runs on a CPU,
+  `--dry-run` shows the plan.
 - README rewritten: scope (excised rat kidneys), highlights from the paper,
   recommended model; step-by-step guide on the `cystscan` commands.
